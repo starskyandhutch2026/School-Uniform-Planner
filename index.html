@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>School Uniform Planner</title>
+  <style>
+    :root {
+      --bg1: #eef2ff;
+      --bg2: #f8fafc;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --accent: #4f46e5;
+      --accent-soft: #e0e7ff;
+      --border: #dbe2f0;
+      --success: #166534;
+      --success-bg: #dcfce7;
+      --warning: #92400e;
+      --warning-bg: #fef3c7;
+      --shadow: 0 10px 30px rgba(79, 70, 229, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 100%);
+      color: var(--text);
+    }
+
+    .phone-shell {
+      max-width: 430px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 18px 14px 28px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: white;
+      border: none;
+    }
+
+    .today-badge {
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    h1, h2, h3, p {
+      margin-top: 0;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .hero .muted {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    input,
+    select,
+    button {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      font-size: 16px;
+      font-family: inherit;
+      background: white;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .quick-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .quick-btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      box-shadow: var(--shadow);
+    }
+
+    .quick-btn.secondary {
+      background: white;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      box-shadow: none;
+    }
+
+    .section-title {
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .pill.regular {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .pill.pe {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .extras {
+      background: var(--warning-bg);
+      color: var(--warning);
+      padding: 12px;
+      border-radius: 16px;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    .kid-result {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    .kid-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .kid-icon {
+      font-size: 20px;
+    }
+
+    .icon-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .mini-icon {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #eef2ff;
+      font-size: 13px;
+    }
+
+    .schedule-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    .schedule-table th,
+    .schedule-table td {
+      border: 1px solid var(--border);
+      padding: 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    ul {
+      padding-left: 20px;
+      margin-bottom: 0;
+    }
+
+    .footer-note {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-shell">
+    <div class="card hero">
+      <div id="todayBadge" class="today-badge">Today</div>
+      <h1>School Uniform Planner</h1>
+      <p class="muted">See today’s uniform and what needs to be packed.</p>
+      <div id="summaryBox"></div>
+    </div>
+
+    <div class="card">
+      <div class="quick-buttons">
+        <button id="todayBtn" class="quick-btn">Today</button>
+        <button id="tomorrowBtn" class="quick-btn secondary">Tomorrow</button>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label for="datePicker">Choose a date</label>
+          <input type="date" id="datePicker" />
+        </div>
+        <div>
+          <label for="daySelect">Or choose a weekday</label>
+          <select id="daySelect">
+            <option value="">Select a weekday</option>
+            <option value="Monday">Monday</option>
+            <option value="Tuesday">Tuesday</option>
+            <option value="Wednesday">Wednesday</option>
+            <option value="Thursday">Thursday</option>
+            <option value="Friday">Friday</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">Today’s plan</h2>
+      <p id="todayLabel" class="muted"></p>
+      <div id="results">
+        <p class="muted">Loading today’s plan...</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">Weekly schedule</h2>
+      <div id="scheduleTable"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">How to customize later</h2>
+      <ul>
+        <li>Change names in the <strong>kids</strong> list.</li>
+        <li>Change PE or Regular in the <strong>schedule</strong> section.</li>
+        <li>Add extras like football boots or kickboxing kit.</li>
+      </ul>
+      <p class="footer-note">This app is a single file and runs in your browser.</p>
+    </div>
+  </div>
+
+  <script>
+    const kids = ["Kai", "Lily"];
+
+    const schedule = {
+      Monday: {
+        Kai: {
+          uniform: "PE",
+          extras: ["Kickboxing kit"]
+        },
+        Lily: {
+          uniform: "Regular",
+          extras: []
+        }
+      },
+      Tuesday: {
+        Kai: {
+          uniform: "Regular",
+          extras: []
+        },
+        Lily: {
+          uniform: "PE",
+          extras: []
+        }
+      },
+      Wednesday: {
+        Kai: {
+          uniform: "PE",
+          extras: ["Football boots"]
+        },
+        Lily: {
+          uniform: "PE",
+          extras: []
+        }
+      },
+      Thursday: {
+        Kai: {
+          uniform: "Regular",
+          extras: []
+        },
+        Lily: {
+          uniform: "Regular",
+          extras: []
+        }
+      },
+      Friday: {
+        Kai: {
+          uniform: "Regular",
+          extras: []
+        },
+        Lily: {
+          uniform: "Regular",
+          extras: []
+        }
+      }
+    };
+
+    const datePicker = document.getElementById("datePicker");
+    const daySelect = document.getElementById("daySelect");
+    const results = document.getElementById("results");
+    const scheduleTable = document.getElementById("scheduleTable");
+    const todayLabel = document.getElementById("todayLabel");
+    const summaryBox = document.getElementById("summaryBox");
+    const todayBadge = document.getElementById("todayBadge");
+    const todayBtn = document.getElementById("todayBtn");
+    const tomorrowBtn = document.getElementById("tomorrowBtn");
+
+    function getWeekdayFromDate(dateString) {
+      const date = new Date(dateString + "T12:00:00");
+      return date.toLocaleDateString("en-GB", { weekday: "long" });
+    }
+
+    function getCurrentWeekday() {
+      return new Date().toLocaleDateString("en-GB", { weekday: "long" });
+    }
+
+    function getTomorrowWeekday() {
+      const date = new Date();
+      date.setDate(date.getDate() + 1);
+      return date.toLocaleDateString("en-GB", { weekday: "long" });
+    }
+
+    function getIconsForItem(item) {
+      const icons = [];
+
+      if (item.uniform === "PE") {
+        icons.push("🏃 PE");
+      } else {
+        icons.push("🎒 Regular");
+      }
+
+      item.extras.forEach(function(extra) {
+        const lower = extra.toLowerCase();
+
+        if (lower.includes("football")) {
+          icons.push("⚽ Football");
+        } else if (lower.includes("kickboxing")) {
+          icons.push("🥊 Kickboxing");
+        } else if (lower.includes("trainers") || lower.includes("boots")) {
+          icons.push("👟 Shoes");
+        } else {
+          icons.push("🧺 Extra kit");
+        }
+      });
+
+      return icons;
+    }
+
+    function renderResults(day) {
+      if (!day || !schedule[day]) {
+        todayLabel.textContent = "No school plan for this day.";
+        summaryBox.innerHTML = '<div class="extras"><strong>What to bring:</strong><br>Nothing extra needed.</div>';
+        results.innerHTML = '<p class="muted">No school plan for this day.</p>';
+        return;
+      }
+
+      todayLabel.textContent = "Showing plan for " + day + ".";
+      todayBadge.textContent = "Today is " + getCurrentWeekday();
+
+      let html = "<h3>" + day + "</h3>";
+      const summaryItems = [];
+
+      kids.forEach(function(kid) {
+        const item = schedule[day][kid];
+        const uniformClass = item.uniform.toLowerCase() === "pe" ? "pe" : "regular";
+        const icons = getIconsForItem(item);
+
+        if (item.extras.length > 0) {
+          summaryItems.push(kid + ": " + item.extras.join(", "));
+        }
+
+        html +=
+          '<div class="kid-result">' +
+            '<div class="kid-header"><span class="kid-icon">🧒</span><h3>' + kid + '</h3></div>' +
+            '<p>Wear: <span class="pill ' + uniformClass + '">' + item.uniform + ' uniform</span></p>' +
+            '<div class="icon-line">' +
+              icons.map(function(icon) {
+                return '<span class="mini-icon">' + icon + '</span>';
+              }).join('') +
+            '</div>' +
+            (item.extras.length > 0
+              ? '<div class="extras"><strong>Bring extra:</strong> ' + item.extras.join(", ") + '</div>'
+              : '<p class="muted">No extra clothes needed.</p>') +
+          '</div>';
+      });
+
+      if (summaryItems.length > 0) {
+        summaryBox.innerHTML =
+          '<div class="extras"><strong>What to bring today:</strong><br>' +
+          summaryItems.join("<br>") +
+          '</div>';
+      } else {
+        summaryBox.innerHTML =
+          '<div class="extras"><strong>What to bring today:</strong><br>Nothing extra needed.</div>';
+      }
+
+      results.innerHTML = html;
+    }
+
+    function renderScheduleTable() {
+      let html =
+        '<table class="schedule-table">' +
+          '<thead>' +
+            '<tr>' +
+              '<th>Day</th>' +
+              '<th>Kai</th>' +
+              '<th>Lily</th>' +
+            '</tr>' +
+          '</thead>' +
+          '<tbody>';
+
+      Object.keys(schedule).forEach(function(day) {
+        const kai = schedule[day].Kai;
+        const lily = schedule[day].Lily;
+
+        html +=
+          '<tr>' +
+            '<td><strong>' + day + '</strong></td>' +
+            '<td>' + kai.uniform + ' uniform<br><span class="muted">' + (kai.extras.length ? 'Extra: ' + kai.extras.join(", ") : 'No extras') + '</span></td>' +
+            '<td>' + lily.uniform + ' uniform<br><span class="muted">' + (lily.extras.length ? 'Extra: ' + lily.extras.join(", ") : 'No extras') + '</span></td>' +
+          '</tr>';
+      });
+
+      html += '</tbody></table>';
+      scheduleTable.innerHTML = html;
+    }
+
+    datePicker.addEventListener("change", function(event) {
+      const day = getWeekdayFromDate(event.target.value);
+      daySelect.value = day;
+      renderResults(day);
+    });
+
+    daySelect.addEventListener("change", function(event) {
+      renderResults(event.target.value);
+    });
+
+    todayBtn.addEventListener("click", function() {
+      const today = getCurrentWeekday();
+      daySelect.value = today;
+      renderResults(today);
+    });
+
+    tomorrowBtn.addEventListener("click", function() {
+      const tomorrow = getTomorrowWeekday();
+      daySelect.value = schedule[tomorrow] ? tomorrow : "";
+      renderResults(tomorrow);
+    });
+
+    renderScheduleTable();
+
+    const today = getCurrentWeekday();
+    todayBadge.textContent = "Today is " + today;
+    daySelect.value = today;
+    renderResults(today);
+  </script>
+</body>
+</html>
